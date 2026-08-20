@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SmartHome AI — Intelligent Living</title>
+<style>
+/* ============================================================
+   SmartHome AI — design tokens
+   Palette derived from the approved dashboard mockup
+   ============================================================ */
+:root{
+  --navy-900:#0d1729;
+  --navy-800:#111d33;
+  --navy-700:#18253d;
+  --navy-600:#22314c;
+  --blue:#3b7dfb;
+  --blue-soft:#e8f0ff;
+  --green:#22c55e;
+  --green-soft:#e7f9ee;
+  --amber:#f5a524;
+  --amber-soft:#fff4e0;
+  --cyan:#38a9f5;
+  --cyan-soft:#e5f4ff;
+  --violet:#8b5cf6;
+  --violet-soft:#f1ebff;
+  --red:#ef4444;
+  --red-soft:#fdeaea;
+
+  --bg:#f4f6fa;
+  --panel:#ffffff;
+  --panel-2:#fbfcfe;
+  --line:#e6eaf2;
+  --ink:#0f1b30;
+  --ink-2:#4a5875;
+  --ink-3:#8b96ad;
+  --side-bg:var(--navy-900);
+  --side-ink:#b9c4d8;
+  --side-ink-active:#ffffff;
+  --shadow:0 1px 2px rgba(15,27,48,.05), 0 8px 24px rgba(15,27,48,.06);
+  --radius:16px;
+  --radius-sm:11px;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+[data-theme="dark"]{
+  --bg:#0a1322;
+  --panel:#111d33;
+  --panel-2:#152441;
+  --line:#22314c;
+  --ink:#eef3fb;
+  --ink-2:#a9b6cf;
+  --ink-3:#7383a1;
+  --blue-soft:#16294d;
+  --green-soft:#10301f;
+  --amber-soft:#33260d;
+  --cyan-soft:#0f2c44;
+  --violet-soft:#241a44;
+  --red-soft:#3a1618;
+  --side-bg:#080f1c;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--ink);font-family:var(--sans);
+  font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:var(--blue);text-decoration:none}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- app frame ---------- */
+.app{display:flex;min-height:100vh}
+.side{
+  width:236px;flex:0 0 236px;background:var(--side-bg);color:var(--side-ink);
+  display:flex;flex-direction:column;padding:18px 14px;position:sticky;top:0;height:100vh;
+}
+.brand{display:flex;gap:10px;align-items:center;padding:6px 8px 20px}
+.brand .mark{
+  width:38px;height:38px;border-radius:11px;display:grid;place-items:center;
+  background:linear-gradient(150deg,var(--blue),#7aa8ff);color:#fff;font-size:19px;
+}
+.brand b{display:block;color:#fff;font-size:15px;letter-spacing:-.01em}
+.brand span{font-size:11px;color:#7f8ca6}
+.nav{display:flex;flex-direction:column;gap:2px;overflow-y:auto;flex:1}
+.nav button{
+  display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;
+  color:var(--side-ink);font-size:13.5px;font-weight:500;text-align:left;width:100%;
+}
+.nav button .ic{width:18px;text-align:center;opacity:.85}
+.nav button:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav button[aria-current="page"]{background:var(--blue);color:#fff}
+.nav .tag{margin-left:auto;font-size:10px;background:rgba(255,255,255,.12);padding:1px 6px;border-radius:20px}
+.side-foot{border-top:1px solid rgba(255,255,255,.08);padding-top:12px;margin-top:10px}
+.user{display:flex;gap:10px;align-items:center;padding:8px;border-radius:12px;background:rgba(255,255,255,.05);width:100%}
+.user .av{width:34px;height:34px;border-radius:50%;background:linear-gradient(140deg,#4b6bff,#22c55e);display:grid;place-items:center;color:#fff;font-weight:600;font-size:13px}
+.user b{color:#fff;font-size:13px;display:block}
+.user span{font-size:11px;color:#7f8ca6}
+
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{
+  display:flex;align-items:center;gap:14px;padding:16px 22px;background:var(--panel);
+  border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30;flex-wrap:wrap;
+}
+.hamb{display:none;font-size:20px;padding:6px 10px;border-radius:9px;background:var(--bg)}
+.greet h1{margin:0;font-size:19px;letter-spacing:-.02em}
+.greet p{margin:1px 0 0;color:var(--ink-3);font-size:12.5px}
+.topright{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:10px;
+  background:var(--bg);border:1px solid var(--line);font-size:12.5px;font-weight:500;
+}
+.chip.on{background:var(--green-soft);border-color:transparent;color:var(--green)}
+.chip.warn{background:var(--amber-soft);border-color:transparent;color:#b47407}
+.chip.bad{background:var(--red-soft);border-color:transparent;color:var(--red)}
+.bell{position:relative;padding:8px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.bell b{
+  position:absolute;top:-5px;right:-5px;background:var(--red);color:#fff;font-size:10px;
+  min-width:17px;height:17px;border-radius:9px;display:grid;place-items:center;padding:0 4px;
+}
+.content{padding:22px;max-width:1500px;width:100%}
+.page{display:none;animation:fade .22s ease}
+.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* ---------- primitives ---------- */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.pad{padding:16px}
+.grid{display:grid;gap:14px}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.split{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px}
+h2.sec{font-size:15px;margin:22px 0 11px;letter-spacing:-.01em}
+h3{font-size:13.5px;margin:0 0 10px;letter-spacing:-.01em}
+.muted{color:var(--ink-3)}
+.small{font-size:12px}
+.row{display:flex;align-items:center;gap:10px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.stack{display:flex;flex-direction:column;gap:10px}
+.pill{font-size:11px;padding:2px 8px;border-radius:20px;background:var(--bg);color:var(--ink-2);border:1px solid var(--line);white-space:nowrap}
+.pill.g{background:var(--green-soft);color:var(--green);border-color:transparent}
+.pill.a{background:var(--amber-soft);color:#b47407;border-color:transparent}
+.pill.r{background:var(--red-soft);color:var(--red);border-color:transparent}
+.pill.b{background:var(--blue-soft);color:var(--blue);border-color:transparent}
+.pill.v{background:var(--violet-soft);color:var(--violet);border-color:transparent}
+.pill.c{background:var(--cyan-soft);color:#0b73b8;border-color:transparent}
+.btn{
+  padding:9px 14px;border-radius:10px;background:var(--blue);color:#fff;font-weight:600;font-size:13px;
+  transition:filter .15s;
+}
+.btn:hover{filter:brightness(1.07)}
+.btn.ghost{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:var(--red)}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:9px}
+.btn[disabled]{opacity:.42;cursor:not-allowed;filter:none}
+.ico-btn{width:34px;height:34px;border-radius:10px;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{padding:7px 13px;border-radius:9px;font-size:12.5px;font-weight:600;color:var(--ink-2);background:var(--bg);border:1px solid var(--line)}
+.tabs button[aria-selected="true"]{background:var(--blue);color:#fff;border-color:transparent}
+.sw{width:44px;height:25px;border-radius:20px;background:var(--line);position:relative;flex:0 0 44px;transition:background .18s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .18s}
+.sw[aria-checked="true"]{background:var(--green)}
+.sw[aria-checked="true"]::after{transform:translateX(19px)}
+.sw[disabled]{opacity:.4}
+.bar{height:7px;border-radius:7px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:7px;background:var(--blue)}
+.kv{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line);font-size:12.5px}
+.kv:last-child{border-bottom:0}
+input[type="range"]{width:100%;accent-color:var(--blue)}
+input[type="text"],input[type="number"],select,textarea{
+  width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--panel-2);
+}
+
+/* ---------- hero ---------- */
+.hero{
+  position:relative;border-radius:var(--radius);overflow:hidden;min-height:212px;
+  background:linear-gradient(115deg,#101c33 0%,#1b3358 45%,#3f5f96 100%);
+  color:#fff;display:flex;align-items:flex-end;padding:20px;
+}
+.hero::after{
+  content:"";position:absolute;inset:0;
+  background:
+    radial-gradient(120px 60px at 78% 28%,rgba(255,190,110,.5),transparent 70%),
+    linear-gradient(0deg,rgba(6,12,24,.72),rgba(6,12,24,.15));
+}
+.hero .win{position:absolute;right:22px;bottom:0;display:flex;gap:5px;align-items:flex-end;opacity:.55}
+.hero .win i{display:block;width:16px;background:linear-gradient(180deg,#ffd28a,#ffa94d);border-radius:3px 3px 0 0}
+.hero-txt{position:relative;z-index:2;max-width:330px}
+.hero-txt .eyebrow{font-size:12.5px;opacity:.85}
+.hero-txt h2{margin:2px 0 6px;font-size:27px;line-height:1.1;letter-spacing:-.03em}
+.hero-txt p{margin:0 0 13px;font-size:12.5px;opacity:.85}
+.hero-txt .btn{background:rgba(255,255,255,.16);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.25)}
+
+/* ---------- stat cards ---------- */
+.stat{padding:15px}
+.stat .ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:17px;margin-bottom:10px}
+.stat b{display:block;font-size:13px}
+.stat .v{font-size:22px;font-weight:700;letter-spacing:-.03em;margin:2px 0 6px}
+.stat .sub{font-size:11.5px;color:var(--ink-3)}
+
+/* ---------- scenes / rooms ---------- */
+.scene{padding:13px;display:flex;flex-direction:column;gap:7px;text-align:left;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm)}
+.scene:hover{border-color:var(--blue)}
+.scene .ic{font-size:18px}
+.scene b{font-size:13px}
+.scene span{font-size:11.5px;color:var(--blue);font-weight:600}
+.room{padding:13px;border-radius:var(--radius-sm);border:1px solid var(--line);background:var(--panel);display:flex;gap:11px;align-items:center;width:100%;text-align:left}
+.room:hover{border-color:var(--blue)}
+.room .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:16px;background:var(--bg)}
+.room b{font-size:13px;display:block}
+.room .sub{font-size:11px;color:var(--ink-3)}
+
+/* ---------- activity ---------- */
+.act{display:flex;gap:11px;padding:9px 0;border-bottom:1px solid var(--line)}
+.act:last-child{border-bottom:0}
+.act .ic{width:29px;height:29px;border-radius:9px;display:grid;place-items:center;font-size:14px;flex:0 0 29px}
+.act b{font-size:12.5px;display:block;font-weight:600}
+.act span{font-size:11px;color:var(--ink-3)}
+.act time{margin-left:auto;font-size:11px;color:var(--ink-3);white-space:nowrap}
+
+/* ---------- devices ---------- */
+.dev{padding:13px;border-radius:var(--radius-sm);border:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;gap:9px}
+.dev.off{opacity:.72}
+.dev .top{display:flex;align-items:flex-start;gap:8px}
+.dev .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:16px;background:var(--bg)}
+.dev b{font-size:12.5px;display:block;line-height:1.25}
+.dev .rm{font-size:10.5px;color:var(--ink-3)}
+.dev .foot{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.proto{font-size:10px;font-weight:700;letter-spacing:.03em;padding:2px 6px;border-radius:5px;background:var(--bg);border:1px solid var(--line);color:var(--ink-2)}
+.proto.wifi{background:var(--blue-soft);color:var(--blue);border-color:transparent}
+.proto.ble{background:#e8ecff;color:#3b45c9;border-color:transparent}
+.proto.zigbee{background:var(--violet-soft);color:var(--violet);border-color:transparent}
+.proto.zwave{background:var(--cyan-soft);color:#0b73b8;border-color:transparent}
+.proto.thread{background:var(--green-soft);color:var(--green);border-color:transparent}
+.proto.ir{background:var(--red-soft);color:var(--red);border-color:transparent}
+.proto.lora{background:var(--amber-soft);color:#b47407;border-color:transparent}
+.proto.eth,.proto.gsm{background:var(--bg);color:var(--ink-2)}
+[data-theme="dark"] .proto.ble{background:#1c2350;color:#9aa4ff}
+
+/* ---------- cameras ---------- */
+.cam-main{border-radius:var(--radius);overflow:hidden;background:#0b1424;border:1px solid var(--line);position:relative;aspect-ratio:16/10;display:grid;place-items:center;color:#5f7093}
+.cam-main .scan{position:absolute;inset:0;background:linear-gradient(180deg,transparent 0%,rgba(59,125,251,.12) 50%,transparent 100%);animation:scan 5s linear infinite}
+@keyframes scan{0%{transform:translateY(-100%)}100%{transform:translateY(100%)}}
+.cam-main .live{position:absolute;top:11px;left:11px;background:rgba(239,68,68,.9);color:#fff;font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px}
+.cam-main .ctrls{position:absolute;bottom:11px;left:50%;transform:translateX(-50%);display:flex;gap:7px;background:rgba(10,18,32,.75);padding:7px;border-radius:12px;backdrop-filter:blur(8px)}
+.cam-main .ctrls button{width:32px;height:32px;border-radius:9px;background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center}
+.cam-thumb{border-radius:var(--radius-sm);background:#0e1a2e;aspect-ratio:16/10;position:relative;display:grid;place-items:center;color:#5f7093;font-size:22px;border:1px solid var(--line);width:100%}
+.cam-thumb b{position:absolute;bottom:7px;left:8px;color:#fff;font-size:11px}
+.cam-thumb i{position:absolute;top:7px;right:8px;font-size:9px;color:var(--green);font-style:normal}
+.cam-thumb[aria-selected="true"]{border-color:var(--blue)}
+
+/* ---------- charts ---------- */
+.chart{width:100%;height:auto;display:block;overflow:visible}
+.legend{display:flex;flex-direction:column;gap:7px;font-size:12px}
+.legend i{width:9px;height:9px;border-radius:3px;display:inline-block;margin-right:7px}
+
+/* ---------- assistant ---------- */
+.chat{display:flex;flex-direction:column;gap:10px;max-height:390px;overflow-y:auto;padding-right:4px}
+.msg{max-width:78%;padding:10px 13px;border-radius:14px;font-size:13px;line-height:1.5;white-space:pre-wrap}
+.msg.ai{background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:5px;align-self:flex-start}
+.msg.me{background:var(--blue);color:#fff;border-bottom-right-radius:5px;align-self:flex-end}
+.msg .meta{display:block;margin-top:6px;font-size:10.5px;opacity:.7}
+.suggest{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+.suggest button{padding:7px 11px;border-radius:20px;background:var(--bg);border:1px solid var(--line);font-size:12px}
+.suggest button:hover{border-color:var(--blue);color:var(--blue)}
+.composer{display:flex;gap:8px;margin-top:10px}
+.orb{
+  width:74px;height:74px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;font-size:30px;
+  background:radial-gradient(circle at 34% 30%,#7ab5ff,#2f5fd6);color:#fff;
+  box-shadow:0 0 0 8px rgba(59,125,251,.12),0 0 32px rgba(59,125,251,.4);
+}
+
+/* ---------- misc ---------- */
+.banner{display:flex;gap:11px;align-items:flex-start;padding:12px 14px;border-radius:12px;font-size:12.5px;margin-bottom:14px}
+.banner.warn{background:var(--amber-soft);color:#8a5a05}
+.banner.info{background:var(--blue-soft);color:#1d4fbe}
+.banner.bad{background:var(--red-soft);color:#b02020}
+[data-theme="dark"] .banner.warn{color:#f5c169}
+[data-theme="dark"] .banner.info{color:#93b7ff}
+[data-theme="dark"] .banner.bad{color:#ff9d9d}
+.toasts{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:80}
+.toast{background:var(--navy-800);color:#fff;padding:11px 15px;border-radius:12px;font-size:12.5px;box-shadow:0 10px 30px rgba(0,0,0,.3);animation:pop .2s ease;max-width:330px}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.tank{width:100%;height:170px;border-radius:14px;border:2px solid var(--line);position:relative;overflow:hidden;background:var(--bg)}
+.tank i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,#5cc0f7,#2b8ed6);transition:height .6s ease}
+.tank b{position:absolute;inset:0;display:grid;place-items:center;font-size:27px;font-weight:700;color:var(--ink);text-shadow:0 1px 6px rgba(255,255,255,.5)}
+.remote{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:250px}
+.remote button{padding:12px 0;border-radius:11px;background:var(--bg);border:1px solid var(--line);font-size:14px;font-weight:600}
+.remote button:hover{border-color:var(--blue);color:var(--blue)}
+.remote button.wide{grid-column:span 3}
+.scan-list{display:flex;flex-direction:column;gap:8px}
+.scan-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--panel-2)}
+.rssi{font-family:var(--mono);font-size:11px;color:var(--ink-3)}
+.matrix{width:100%;border-collapse:collapse;font-size:12.5px}
+.matrix th,.matrix td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+.matrix th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3)}
+.matrix tr:last-child td{border-bottom:0}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- responsive ---------- */
+@media (max-width:1120px){
+  .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .split{grid-template-columns:1fr}
+}
+@media (max-width:860px){
+  .hamb{display:block}
+  .side{position:fixed;z-index:60;left:0;top:0;transform:translateX(-100%);transition:transform .25s ease;box-shadow:0 0 40px rgba(0,0,0,.4)}
+  .side.open{transform:none}
+  .g3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .content{padding:14px}
+  .topbar{padding:12px 14px}
+  .greet h1{font-size:16px}
+}
+@media (max-width:560px){
+  .g2,.g3,.g4{grid-template-columns:1fr}
+  .hero-txt h2{font-size:22px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side">
+    <div class="brand">
+      <div class="mark">⌂</div>
+      <div><b>SmartHome AI</b><span>Intelligent Living</span></div>
+    </div>
+    <nav class="nav" id="nav" aria-label="Main"></nav>
+    <div class="side-foot">
+      <button class="user" onclick="go('family')">
+        <div class="av">TG</div>
+        <div><b>Tawanda G.</b><span>Home Owner</span></div>
+      </button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="hamb" onclick="document.getElementById('side').classList.toggle('open')" aria-label="Open menu">☰</button>
+      <div class="greet">
+        <h1 id="greet">Good morning, Tawanda</h1>
+        <p id="greetSub">Welcome back to your smart home</p>
+      </div>
+      <div class="topright">
+        <button class="chip" id="linkChip" onclick="cycleLink()" title="Switch connectivity mode"></button>
+        <span class="chip" id="wx">☀️ 24°C · Harare</span>
+        <button class="bell" onclick="go('reports')" aria-label="Notifications">🔔<b id="notif">3</b></button>
+        <button class="ico-btn" onclick="toggleTheme()" aria-label="Switch theme" id="themeBtn">🌙</button>
+      </div>
+    </header>
+    <main class="content" id="content"></main>
+  </div>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script>
+/* ================================================================
+   SmartHome AI — application core
+   Local-first architecture: every control path resolves through the
+   transport layer below, which degrades Cloud -> LAN/MQTT -> GSM/SMS.
+   ================================================================ */
+
+/* ---------------- transport / connectivity fabric ---------------- */
+const LINK = {
+  cloud:{label:'Online · Cloud',       icon:'🌐', cls:'on',   hint:'Internet, LAN and cloud services available'},
+  lan:  {label:'Offline · Local only', icon:'🛜', cls:'warn', hint:'Internet down. Hub is running the home over local Wi-Fi/Ethernet'},
+  gsm:  {label:'Fallback · GSM/SMS',   icon:'📶', cls:'bad',  hint:'Router down. ESP32 mesh + LoRa still reporting; alerts go out over GSM'}
+};
+
+const RADIOS = [
+  {k:'wifi',  n:'Wi-Fi 6 (2.4/5 GHz)', role:'Cameras, appliances, hub uplink', range:'Whole house', needs:'lan'},
+  {k:'eth',   n:'Ethernet',            role:'Hub, NVR, AI vision box',        range:'Wired',       needs:'lan'},
+  {k:'ble',   n:'Bluetooth LE 5.3',    role:'Phone presence, provisioning, wearables, prepaid meter', range:'~30 m', needs:'none'},
+  {k:'zigbee',n:'Zigbee 3.0 mesh',     role:'Lights, contacts, PIR, smoke',   range:'Self-healing mesh', needs:'none'},
+  {k:'zwave', n:'Z-Wave Plus',         role:'Locks, gate, floodlights',       range:'Mesh, sub-GHz', needs:'none'},
+  {k:'thread',n:'Thread / Matter',     role:'Plugs, sensors, cross-vendor',   range:'IPv6 mesh',   needs:'none'},
+  {k:'ir',    n:'Infrared blaster',    role:'TV, AC, decoder, legacy remotes',range:'Line of sight', needs:'none'},
+  {k:'lora',  n:'LoRa 868 MHz',        role:'Borehole, tank, gate, irrigation', range:'Up to 5 km', needs:'none'},
+  {k:'gsm',   n:'GSM / 4G modem',      role:'SMS alerts, backup uplink',      range:'Carrier',     needs:'none'}
+];
+
+const PROTO_LABEL = {wifi:'WI-FI',ble:'BLE',zigbee:'ZIGBEE',zwave:'Z-WAVE',thread:'THREAD',ir:'IR',lora:'LORA',eth:'ETH',gsm:'GSM'};
+
+/* ---------------- state ---------------- */
+const state = {
+  link:'cloud',
+  presence:'home',
+  theme:'light',
+  page:'dashboard',
+  armed:true,
+  armMode:'Home',
+  queue:[],            // actions waiting for the cloud to return
+  smsSent:0,
+  zesaStage:'On grid',
+  camera:'front',
+  camTab:'All',
+  devFilter:'All',
+  energyTab:'Overview',
+  notif:3,
+  env:{temp:24,hum:52,air:38,co:0,gas:0},
+  water:{tank:78,borehole:1.9,useToday:214,pump:false},
+  power:{today:12.4,month:372,solar:2.1,battery:64,grid:true,prepaid:143.20},
+  assistantModel:'cloud'
+};
+
+const rooms = [
+  {id:'living', n:'Living Room', ic:'🛋️'},
+  {id:'kitchen',n:'Kitchen',     ic:'🍳'},
+  {id:'bedroom',n:'Bedroom',     ic:'🛏️'},
+  {id:'door',   n:'Main Door',   ic:'🚪'},
+  {id:'garage', n:'Garage',      ic:'🚗'},
+  {id:'garden', n:'Garden',      ic:'🌿'},
+  {id:'bath',   n:'Bathroom',    ic:'🚿'},
+  {id:'yard',   n:'Borehole & Yard', ic:'💧'}
+];
+
+const devices = [
+  {id:'l1', n:'Living Room Light', r:'living', t:'light', ic:'💡', p:'zigbee', on:true,  val:100, w:18,   cat:'Lighting'},
+  {id:'l2', n:'Kitchen Light',     r:'kitchen',t:'light', ic:'💡', p:'zigbee', on:true,  val:60,  w:12,   cat:'Lighting'},
+  {id:'l3', n:'Bedroom Light',     r:'bedroom',t:'light', ic:'💡', p:'thread', on:false, val:0,   w:10,   cat:'Lighting'},
+  {id:'l4', n:'Garden Floodlight', r:'garden', t:'light', ic:'🔦', p:'zwave',  on:false, val:0,   w:40,   cat:'Lighting'},
+  {id:'f1', n:'Bedroom Fan',       r:'bedroom',t:'fan',   ic:'🌀', p:'wifi',   on:true,  val:2,   w:55,   cat:'Appliances'},
+  {id:'ac1',n:'Air Conditioner',   r:'living', t:'ac',    ic:'❄️', p:'ir',     on:true,  val:24,  w:1100, cat:'Appliances'},
+  {id:'tv1',n:'Smart TV',          r:'living', t:'tv',    ic:'📺', p:'ir',     on:true,  val:12,  w:120,  cat:'Appliances'},
+  {id:'cu1',n:'Living Curtains',   r:'living', t:'curtain',ic:'🪟',p:'ble',    on:true,  val:80,  w:8,    cat:'Others'},
+  {id:'wh1',n:'Water Heater',      r:'bath',   t:'geyser',ic:'🚿', p:'wifi',   on:true,  val:56,  w:2000, cat:'Appliances'},
+  {id:'wm1',n:'Washing Machine',   r:'kitchen',t:'washer',ic:'🧺', p:'wifi',   on:false, val:0,   w:500,  cat:'Appliances'},
+  {id:'fr1',n:'Refrigerator',      r:'kitchen',t:'fridge',ic:'🧊', p:'wifi',   on:true,  val:4,   w:150,  cat:'Appliances'},
+  {id:'pl1',n:'Office Smart Plug', r:'living', t:'plug',  ic:'🔌', p:'thread', on:true,  val:0,   w:65,   cat:'Appliances'},
+  {id:'lk1',n:'Main Door Lock',    r:'door',   t:'lock',  ic:'🔒', p:'zwave',  on:true,  w:0,     cat:'Security'},
+  {id:'gd1',n:'Garage Door',       r:'garage', t:'garage',ic:'🚙', p:'zwave',  on:false, w:0,     cat:'Security'},
+  {id:'gt1',n:'Driveway Gate',     r:'yard',   t:'gate',  ic:'🚧', p:'lora',   on:false, w:0,     cat:'Security'},
+  {id:'ir1',n:'Irrigation Valve',  r:'garden', t:'valve', ic:'💦', p:'lora',   on:false, w:0,     cat:'Others'},
+  {id:'pm1',n:'Borehole Pump',     r:'yard',   t:'pump',  ic:'⛲', p:'lora',   on:false, w:750,   cat:'Others'},
+  {id:'rv1',n:'Robot Vacuum',      r:'living', t:'vac',   ic:'🤖', p:'ble',    on:false, val:88,  w:30,   cat:'Others'},
+  {id:'ev1',n:'EV Charger',        r:'garage', t:'ev',    ic:'⚡', p:'wifi',   on:false, val:0,   w:3200, cat:'Appliances'},
+  {id:'db1',n:'Video Doorbell',    r:'door',   t:'bell',  ic:'🔔', p:'wifi',   on:true,  w:5,     cat:'Security'}
+];
+
+const sensors = [
+  {id:'s1', n:'Motion — Front Door', p:'zigbee', v:'Clear',  ok:true,  b:88},
+  {id:'s2', n:'Motion — Passage',    p:'zigbee', v:'Clear',  ok:true,  b:74},
+  {id:'s3', n:'Door / Window (7)',   p:'zigbee', v:'All secure', ok:true, b:91},
+  {id:'s4', n:'Smoke — Kitchen',     p:'zigbee', v:'Normal', ok:true,  b:96},
+  {id:'s5', n:'Gas / LPG — Kitchen', p:'zigbee', v:'Normal', ok:true,  b:82},
+  {id:'s6', n:'CO — Garage',         p:'zwave',  v:'0 ppm',  ok:true,  b:70},
+  {id:'s7', n:'Water leak — Bath',   p:'zigbee', v:'Dry',    ok:true,  b:64},
+  {id:'s8', n:'Glass break — Lounge',p:'zwave',  v:'Quiet',  ok:true,  b:79},
+  {id:'s9', n:'Tank level — JoJo',   p:'lora',   v:'78%',    ok:true,  b:100},
+  {id:'s10',n:'Vibration — Gate',    p:'lora',   v:'Still',  ok:true,  b:87}
+];
+
+const cameras = [
+  {id:'front',   n:'Front View',  ic:'🏡', ai:'2 known faces today'},
+  {id:'backyard',n:'Backyard',    ic:'🌳', ai:'Pet detected 06:12'},
+  {id:'garage',  n:'Garage',      ic:'🚗', ai:'Plate AEB 4471 · owner'},
+  {id:'living',  n:'Living Room', ic:'🛋️', ai:'Privacy mode when home'}
+];
+
+const scenes = [
+  {id:'home',   n:'Home',       ic:'🏠', d:'Lights on, AC to 24°, alarm to Home mode'},
+  {id:'night',  n:'Good Night', ic:'🌙', d:'Locks all doors, arms perimeter, dims to 10%'},
+  {id:'morning',n:'Morning',    ic:'☀️', d:'Curtains open, kettle on, weather + calendar'},
+  {id:'movie',  n:'Movie Time', ic:'🎬', d:'TV on via IR, curtains closed, lights to 20%'},
+  {id:'away',   n:'Leave Home', ic:'🚶', d:'Everything off, geyser off, full arm'},
+  {id:'saver',  n:'Load-shed',  ic:'🔋', d:'Sheds geyser + EV, holds lights and security'}
+];
+
+let automations = [
+  {id:'a1', n:'Morning Routine',  d:'Every day at 06:30',            on:true,  ic:'🌅', local:true},
+  {id:'a2', n:'Good Night Routine',d:'Every day at 22:00',           on:true,  ic:'🌙', local:true},
+  {id:'a3', n:'Leave Home',       d:'When the last phone leaves (BLE + GPS)', on:true, ic:'🏠', local:true},
+  {id:'a4', n:'Irrigation',       d:'Daily 06:00 · skipped if rain forecast', on:true, ic:'🌱', local:false},
+  {id:'a5', n:'Energy Saving',    d:'When no one is home for 20 min', on:false, ic:'🔌', local:true},
+  {id:'a6', n:'ZESA load-shed',   d:'On grid loss → inverter, shed geyser & EV', on:true, ic:'⚡', local:true},
+  {id:'a7', n:'Tank top-up',      d:'Pump runs when JoJo tank < 40%', on:true, ic:'💧', local:true},
+  {id:'a8', n:'Elderly check-in', d:'No movement by 09:00 → call family', on:true, ic:'👵', local:true}
+];
+
+const family = [
+  {n:'Tawanda G.',  r:'Home Owner',  s:'Home · Living Room', ic:'👨', badge:'g'},
+  {n:'Rutendo G.',  r:'Adult',       s:'Away · 4.2 km',      ic:'👩', badge:''},
+  {n:'Anesu G.',    r:'Child',       s:'Home · Bedroom',     ic:'🧒', badge:'g'},
+  {n:'Gogo Miriam', r:'Elderly care',s:'Home · active 07:20',ic:'👵', badge:'g'},
+  {n:'Blessing',    r:'Helper',      s:'Access 07:00–17:00', ic:'🧹', badge:'a'}
+];
+
+let activity = [
+  {ic:'🔓', c:'green',  t:'Main door unlocked',        s:'By Tawanda · fingerprint',  time:'07:45'},
+  {ic:'🚶', c:'amber',  t:'Motion at front door',      s:'AI: known face — Rutendo',  time:'07:30'},
+  {ic:'💡', c:'blue',   t:'Living room lights on',     s:'By Morning Routine',        time:'07:15'},
+  {ic:'💧', c:'cyan',   t:'Water pump stopped',        s:'Tank full at 78%',          time:'06:50'},
+  {ic:'⚡', c:'violet', t:'Switched to inverter',      s:'ZESA stage 2 began',        time:'06:00'}
+];
+
+const energyWeek = [10.2,11.8,9.4,13.1,12.0,14.6,12.4];
+const energyDays = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const energyMix  = [{n:'Devices',v:45,c:'#3b7dfb'},{n:'Lights',v:25,c:'#22c55e'},{n:'Appliances',v:20,c:'#f5a524'},{n:'Others',v:10,c:'#8b5cf6'}];
+const waterWeek  = [180,210,165,240,198,260,214];
+
+/* ---------------- transport helpers ---------------- */
+function transport(){
+  if(state.link==='cloud') return {ok:true, via:'Cloud + LAN'};
+  if(state.presence==='home') return {ok:true, via: state.link==='lan' ? 'Local MQTT over Wi-Fi' : 'ESP32 mesh (hub direct)'};
+  if(state.link==='gsm') return {ok:true, via:'SMS command over GSM', slow:true};
+  return {ok:false, via:'Remote access needs the internet'};
+}
+function cloudFeature(name){
+  if(state.link==='cloud') return {ok:true};
+  return {ok:false, why:name+' is a cloud service. It resumes automatically when the internet returns.'};
+}
+function queueAction(label){
+  state.queue.push({label, at:now()});
+  toast('Queued for sync: '+label);
+}
+function flushQueue(){
+  if(!state.queue.length) return;
+  const n=state.queue.length; state.queue=[];
+  toast('Synced '+n+' queued action'+(n>1?'s':'')+' to the cloud');
+}
+
+/* ---------------- utilities ---------------- */
+const $ = s=>document.querySelector(s);
+function now(){const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+function dev(id){return devices.find(d=>d.id===id);}
+function toast(msg){
+  const t=document.createElement('div');t.className='toast';t.textContent=msg;
+  $('#toasts').appendChild(t);setTimeout(()=>t.remove(),3600);
+}
+function log(ic,c,t,s){
+  activity.unshift({ic,c,t,s,time:now()});
+  activity=activity.slice(0,40);
+  state.notif++;$('#notif').textContent=state.notif;
+}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function colorOf(c){return {green:'var(--green)',amber:'var(--amber)',blue:'var(--blue)',cyan:'var(--cyan)',violet:'var(--violet)',red:'var(--red)'}[c]||'var(--blue)';}
+function softOf(c){return {green:'var(--green-soft)',amber:'var(--amber-soft)',blue:'var(--blue-soft)',cyan:'var(--cyan-soft)',violet:'var(--violet-soft)',red:'var(--red-soft)'}[c]||'var(--blue-soft)';}
+
+/* ---------------- charts (hand-rolled SVG, no libraries) ---------------- */
+function lineChart(vals,labels,color,h){
+  h=h||150;const w=520,pad=26,max=Math.max.apply(null,vals)*1.18,min=0;
+  const x=i=>pad+i*((w-pad*2)/(vals.length-1));
+  const y=v=>h-22-((v-min)/(max-min))*(h-44);
+  const pts=vals.map((v,i)=>x(i)+','+y(v)).join(' ');
+  const area='M'+x(0)+','+(h-22)+' L'+vals.map((v,i)=>x(i)+','+y(v)).join(' L')+' L'+x(vals.length-1)+','+(h-22)+' Z';
+  const grid=[0,.25,.5,.75,1].map(f=>'<line x1="'+pad+'" x2="'+(w-pad)+'" y1="'+(22+f*(h-44))+'" y2="'+(22+f*(h-44))+'" stroke="var(--line)" stroke-dasharray="3 4"/>').join('');
+  const dots=vals.map((v,i)=>'<circle cx="'+x(i)+'" cy="'+y(v)+'" r="3" fill="'+color+'"/>').join('');
+  const labs=labels.map((l,i)=>'<text x="'+x(i)+'" y="'+(h-5)+'" font-size="10" fill="var(--ink-3)" text-anchor="middle">'+l+'</text>').join('');
+  return '<svg class="chart" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="trend chart">'+
+    '<defs><linearGradient id="g'+color.replace(/[^a-z0-9]/gi,'')+'" x1="0" y1="0" x2="0" y2="1">'+
+    '<stop offset="0%" stop-color="'+color+'" stop-opacity=".28"/><stop offset="100%" stop-color="'+color+'" stop-opacity="0"/></linearGradient></defs>'+
+    grid+'<path d="'+area+'" fill="url(#g'+color.replace(/[^a-z0-9]/gi,'')+')"/>'+
+    '<polyline points="'+pts+'" fill="none" stroke="'+color+'" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>'+dots+labs+'</svg>';
+}
+function barChart(vals,labels,color){
+  const w=520,h=150,pad=26,max=Math.max.apply(null,vals)*1.15,bw=(w-pad*2)/vals.length*0.55;
+  let s='';
+  vals.forEach((v,i)=>{
+    const x=pad+i*((w-pad*2)/vals.length)+((w-pad*2)/vals.length-bw)/2;
+    const bh=(v/max)*(h-46);
+    s+='<rect x="'+x+'" y="'+(h-24-bh)+'" width="'+bw+'" height="'+bh+'" rx="5" fill="'+color+'" opacity="'+(i===vals.length-1?1:.55)+'"/>';
+    s+='<text x="'+(x+bw/2)+'" y="'+(h-8)+'" font-size="10" fill="var(--ink-3)" text-anchor="middle">'+labels[i]+'</text>';
+  });
+  return '<svg class="chart" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="bar chart">'+s+'</svg>';
+}
+function donut(segs,center){
+  const r=52,c=2*Math.PI*r;let off=0,s='';
+  segs.forEach(g=>{
+    const len=c*(g.v/100);
+    s+='<circle cx="70" cy="70" r="'+r+'" fill="none" stroke="'+g.c+'" stroke-width="17" stroke-dasharray="'+len+' '+(c-len)+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 70 70)" stroke-linecap="butt"/>';
+    off+=len;
+  });
+  return '<svg viewBox="0 0 140 140" width="140" height="140" role="img" aria-label="usage split">'+s+
+   '<text x="70" y="66" text-anchor="middle" font-size="20" font-weight="700" fill="var(--ink)">'+center+'</text>'+
+   '<text x="70" y="84" text-anchor="middle" font-size="10" fill="var(--ink-3)">kWh</text></svg>';
+}
+
+/* ---------------- navigation ---------------- */
+const PAGES=[
+  ['dashboard','Dashboard','▦'],['rooms','Rooms','▤'],['devices','Devices','⊞'],
+  ['network','Connectivity','📡'],['security','Security','🛡'],['energy','Energy','⚡'],
+  ['water','Water','💧'],['automations','Automations','⚙'],['ai','AI Assistant','🤖'],
+  ['reports','Reports','📈'],['family','Family','👥'],['settings','Settings','⚙️']
+];
+function buildNav(){
+  $('#nav').innerHTML = PAGES.map(p=>
+    '<button onclick="go(\''+p[0]+'\')" data-p="'+p[0]+'"><span class="ic">'+p[2]+'</span>'+p[1]+
+    (p[0]==='network'?'<span class="tag">9</span>':'')+'</button>').join('');
+}
+function go(p){
+  state.page=p;
+  document.querySelectorAll('#nav button').forEach(b=>b.removeAttribute('aria-current'));
+  const b=document.querySelector('#nav button[data-p="'+p+'"]'); if(b)b.setAttribute('aria-current','page');
+  document.getElementById('side').classList.remove('open');
+  render();window.scrollTo({top:0,behavior:'instant'});
+}
+
+/* ---------------- controls ---------------- */
+function toggleDevice(id){
+  const d=dev(id),tr=transport();
+  if(!tr.ok){toast('Remote control unavailable: '+tr.via);return;}
+  d.on=!d.on;
+  if(d.t==='light') d.val=d.on?(d.val||100):0;
+  const verb = d.t==='lock' ? (d.on?'locked':'unlocked') : (d.on?'on':'off');
+  log(d.ic,d.on?'green':'blue',d.n+' '+verb,'Via '+tr.via);
+  if(state.link!=='cloud') queueAction(d.n+' → '+verb);
+  toast(d.n+' '+verb+' · '+tr.via);
+  render();
+}
+function setVal(id,v){const d=dev(id);d.val=+v;if(d.t==='light'&&d.val>0)d.on=true;render();}
+function runScene(id){
+  const s=scenes.find(x=>x.id===id),tr=transport();
+  if(!tr.ok){toast('Scenes need a connection to the hub');return;}
+  if(id==='night'){devices.filter(d=>d.t==='light').forEach(d=>{d.on=true;d.val=10});dev('lk1').on=true;state.armed=true;state.armMode='Home';}
+  if(id==='away'||id==='saver'){devices.filter(d=>['light','tv','ac','geyser','ev','fan'].includes(d.t)).forEach(d=>{d.on=false;d.val=0});if(id==='away'){state.armed=true;state.armMode='Away';dev('lk1').on=true;}}
+  if(id==='morning'){dev('cu1').on=true;dev('cu1').val=100;dev('l2').on=true;dev('l2').val=70;}
+  if(id==='movie'){dev('tv1').on=true;dev('cu1').val=0;dev('l1').val=20;dev('l1').on=true;}
+  if(id==='home'){dev('l1').on=true;dev('l1').val=100;dev('ac1').on=true;dev('ac1').val=24;state.armMode='Home';}
+  log(s.ic,'violet','Scene: '+s.n,'Executed locally on the hub');
+  toast(s.n+' activated · '+tr.via);
+  render();
+}
+function toggleArm(){
+  state.armed=!state.armed;
+  log('🛡',state.armed?'green':'amber','Alarm '+(state.armed?'armed':'disarmed'),'By Tawanda');
+  toast('System '+(state.armed?'armed':'disarmed'));render();
+}
+function armMode(m){state.armMode=m;state.armed=true;toast('Armed: '+m);render();}
+function panic(kind){
+  const routes=[];
+  routes.push('Siren + strobe (local, always works)');
+  routes.push(state.link==='cloud'?'Push alert to all family phones':'SMS to 3 emergency contacts over GSM');
+  routes.push('Armed Response dispatched');
+  log('🚨','red',kind+' triggered','Routed: '+routes.length+' channels');
+  toast(kind+' sent — '+routes[1]);render();
+}
+function cycleLink(){
+  state.link = state.link==='cloud' ? 'lan' : state.link==='lan' ? 'gsm' : 'cloud';
+  if(state.link==='cloud'){flushQueue();state.assistantModel='cloud';}
+  else state.assistantModel='on-device';
+  toast(LINK[state.link].hint);
+  paintLink();render();
+}
+function paintLink(){
+  const l=LINK[state.link],c=$('#linkChip');
+  c.className='chip '+l.cls;c.innerHTML=l.icon+' '+l.label;c.title=l.hint;
+}
+function togglePresence(){
+  state.presence = state.presence==='home'?'away':'home';
+  toast('Presence: '+(state.presence==='home'?'At home (BLE + Wi-Fi seen)':'Away (geofence left)'));
+  render();
+}
+function toggleTheme(){
+  state.theme = state.theme==='light'?'dark':'light';
+  document.documentElement.dataset.theme=state.theme;
+  $('#themeBtn').textContent = state.theme==='light'?'🌙':'☀️';
+}
+
+/* ---------------- page: dashboard ---------------- */
+function pageDashboard(){
+  const online=devices.filter(d=>d.on).length;
+  const tr=transport();
+  return banner()+
+  '<div class="split">'+
+    '<section class="hero"><div class="win"><i style="height:26px"></i><i style="height:40px"></i><i style="height:20px"></i><i style="height:34px"></i></div>'+
+      '<div class="hero-txt"><div class="eyebrow">Everything is</div><h2>Under control</h2>'+
+      '<p>Your home is secure, comfortable and running efficiently. '+(state.link==='cloud'?'All services online.':'Running locally on the hub.')+'</p>'+
+      '<button class="btn" onclick="go(\'security\')">View live camera</button></div></section>'+
+    '<div class="grid g3" style="align-content:start">'+
+      statCard('🛡','green','Security',state.armed?'Armed':'Disarmed',state.armMode+' mode','No alerts')+
+      statCard('⚡','amber','Energy',state.power.today.toFixed(1)+' kWh','Today','−8% vs yesterday')+
+      statCard('💧','cyan','Water',state.water.tank+'%','JoJo tank','Good level')+
+    '</div>'+
+  '</div>'+
+  '<div class="grid g2" style="margin-top:14px">'+
+    '<div class="card pad between"><div class="row"><div class="stat-ic" style="width:36px;height:36px;border-radius:11px;background:var(--violet-soft);color:var(--violet);display:grid;place-items:center;font-size:17px">⊞</div>'+
+    '<div><b style="font-size:13px">Devices</b><div class="small muted">Active devices</div></div></div>'+
+    '<div class="row"><b class="num" style="font-size:17px">'+online+' / '+devices.length+'</b><span class="pill g">Online</span></div></div>'+
+    '<div class="card pad between"><div class="row"><div style="width:36px;height:36px;border-radius:11px;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;font-size:17px">📡</div>'+
+    '<div><b style="font-size:13px">Control path</b><div class="small muted">'+tr.via+'</div></div></div>'+
+    '<button class="btn ghost sm" onclick="go(\'network\')">Fabric</button></div>'+
+  '</div>'+
+  '<h2 class="sec">Favourite scenes</h2>'+
+  '<div class="grid g4">'+scenes.slice(0,4).map(s=>
+    '<button class="scene" onclick="runScene(\''+s.id+'\')"><span class="ic">'+s.ic+'</span><b>'+s.n+'</b><span>Activate</span></button>').join('')+'</div>'+
+  '<div class="split" style="margin-top:22px">'+
+    '<div><h2 class="sec" style="margin-top:0">Rooms overview</h2><div class="grid g3">'+
+      rooms.slice(0,6).map(r=>{
+        const ds=devices.filter(d=>d.r===r.id),on=ds.filter(d=>d.on).length;
+        return '<button class="room" onclick="go(\'rooms\')"><span class="ic">'+r.ic+'</span><span><b>'+r.n+'</b><span class="sub">'+ds.length+' devices</span></span>'+
+        '<span class="pill '+(on?'g':'')+'" style="margin-left:auto">'+(on?'ON':'OFF')+'</span></button>';
+      }).join('')+'</div></div>'+
+    '<div class="card pad"><div class="between"><h3 style="margin:0">Recent activity</h3><button class="btn ghost sm" onclick="go(\'reports\')">All</button></div>'+
+      '<div style="margin-top:8px">'+activity.slice(0,6).map(a=>
+      '<div class="act"><span class="ic" style="background:'+softOf(a.c)+';color:'+colorOf(a.c)+'">'+a.ic+'</span>'+
+      '<span><b>'+esc(a.t)+'</b><span>'+esc(a.s)+'</span></span><time>'+a.time+'</time></div>').join('')+'</div></div>'+
+  '</div>';
+}
+function statCard(ic,c,label,val,sub,foot){
+  return '<div class="card stat"><div class="ic" style="background:'+softOf(c)+';color:'+colorOf(c)+'">'+ic+'</div>'+
+  '<b>'+label+'</b><div class="v num">'+val+'</div><div class="sub">'+sub+'</div>'+
+  '<div style="margin-top:8px"><span class="pill '+(c==='green'?'g':c==='amber'?'a':'c')+'">'+foot+'</span></div></div>';
+}
+function banner(){
+  if(state.link==='cloud') return state.queue.length?'':'';
+  if(state.link==='lan') return '<div class="banner warn">🛜<div><b>Internet is down — the home keeps running.</b><br>Lights, locks, sensors, cameras, alarms, scenes and every automation continue on the local hub. Remote access, cloud backup, software updates and weather are paused'+(state.queue.length?'; '+state.queue.length+' action(s) are queued to sync':'')+'.</div></div>';
+  return '<div class="banner bad">📶<div><b>Router offline — GSM fallback active.</b><br>The ESP32 mesh and LoRa sensors still report to the hub. Alarms and critical alerts go out as SMS ('+state.smsSent+' sent today). Control by SMS keyword while away.</div></div>';
+}
+
+/* ---------------- page: rooms ---------------- */
+function pageRooms(){
+  return '<h2 class="sec" style="margin-top:0">Rooms</h2><div class="grid g2">'+rooms.map(r=>{
+    const ds=devices.filter(d=>d.r===r.id);
+    return '<div class="card pad"><div class="between" style="margin-bottom:10px"><div class="row"><span style="font-size:19px">'+r.ic+'</span><b>'+r.n+'</b></div>'+
+      '<span class="pill">'+ds.filter(d=>d.on).length+' of '+ds.length+' on</span></div>'+
+      (ds.length?ds.map(d=>
+        '<div class="between" style="padding:7px 0;border-top:1px solid var(--line)">'+
+        '<div class="row"><span>'+d.ic+'</span><span><b class="small">'+d.n+'</b><br><span class="proto '+d.p+'">'+PROTO_LABEL[d.p]+'</span></span></div>'+
+        switchEl(d)+'</div>').join(''):'<p class="small muted">No devices yet. Add one from the Devices page.</p>')+
+      '</div>';
+  }).join('')+'</div>';
+}
+function switchEl(d){
+  const tr=transport();
+  return '<button class="sw" role="switch" aria-checked="'+(d.on?'true':'false')+'" aria-label="Toggle '+d.n+'" '+(tr.ok?'':'disabled')+' onclick="toggleDevice(\''+d.id+'\')"></button>';
+}
+
+/* ---------------- page: devices ---------------- */
+function pageDevices(){
+  const cats=['All','Lighting','Appliances','Security','Sensors','Others'];
+  const list = state.devFilter==='Sensors' ? [] :
+    devices.filter(d=>state.devFilter==='All'||d.cat===state.devFilter);
+  return '<div class="between" style="margin-bottom:12px"><h2 class="sec" style="margin:0">Devices</h2>'+
+    '<button class="btn sm" onclick="go(\'network\')">+ Add device</button></div>'+
+    '<div class="tabs">'+cats.map(c=>'<button aria-selected="'+(state.devFilter===c)+'" onclick="state.devFilter=\''+c+'\';render()">'+c+'</button>').join('')+'</div>'+
+    (state.devFilter==='Sensors'? sensorGrid() :
+    '<div class="grid g4">'+list.map(d=>deviceCard(d)).join('')+'</div>')+
+    '<div class="card pad" style="margin-top:16px"><h3>What still works without the internet</h3>'+
+    '<table class="matrix"><tr><th>Capability</th><th>Cloud online</th><th>Local only</th><th>GSM fallback</th></tr>'+
+    [['Lights, plugs, fans, curtains','Yes','Yes','Yes (on-site)'],
+     ['Locks, gate, garage','Yes','Yes','Yes (on-site)'],
+     ['Sensors, alarms, siren','Yes','Yes','Yes'],
+     ['Camera live view + recording','Yes','Yes (on LAN / NVR)','Snapshot by MMS'],
+     ['AI face & plate recognition','Yes','Yes (runs on the Jetson)','Yes'],
+     ['Automations & scenes','Yes','Yes','Yes'],
+     ['Remote access from outside','Yes','No','SMS keywords'],
+     ['Push notifications','Yes','Queued','SMS'],
+     ['Cloud backup & updates','Yes','Queued','No'],
+     ['Voice assistant','Full model','On-device model','Limited']].map(r=>
+      '<tr><td><b>'+r[0]+'</b></td>'+r.slice(1).map(c=>'<td>'+(c.startsWith('No')?'<span class="dot" style="background:var(--red)"></span>':c.startsWith('Yes')?'<span class="dot" style="background:var(--green)"></span>':'<span class="dot" style="background:var(--amber)"></span>')+c+'</td>').join('')+'</tr>').join('')+
+    '</table></div>';
+}
+function deviceCard(d){
+  const tr=transport();
+  let ctrl='';
+  if(d.t==='light') ctrl='<input type="range" min="0" max="100" value="'+(d.val||0)+'" aria-label="Brightness" oninput="setVal(\''+d.id+'\',this.value)"><div class="small muted num">'+(d.val||0)+'% brightness</div>';
+  else if(d.t==='ac') ctrl='<input type="range" min="16" max="30" value="'+d.val+'" aria-label="Temperature" oninput="setVal(\''+d.id+'\',this.value)"><div class="small muted num">'+d.val+'°C · IR blaster</div>';
+  else if(d.t==='fan') ctrl='<input type="range" min="0" max="3" value="'+d.val+'" aria-label="Speed" oninput="setVal(\''+d.id+'\',this.value)"><div class="small muted">Speed '+d.val+' of 3</div>';
+  else if(d.t==='geyser') ctrl='<div class="bar"><i style="width:'+(d.val/80*100)+'%;background:var(--amber)"></i></div><div class="small muted num">'+d.val+'°C</div>';
+  else if(d.t==='curtain') ctrl='<input type="range" min="0" max="100" value="'+d.val+'" aria-label="Open" oninput="setVal(\''+d.id+'\',this.value)"><div class="small muted num">'+d.val+'% open</div>';
+  else if(d.t==='vac') ctrl='<div class="bar"><i style="width:'+d.val+'%;background:var(--green)"></i></div><div class="small muted num">Battery '+d.val+'%</div>';
+  else if(d.t==='lock') ctrl='<div class="small muted">'+(d.on?'Locked · auto-relock 30 s':'Unlocked')+'</div>';
+  else ctrl='<div class="small muted">'+(d.on?'Running':'Idle')+' · '+d.w+' W</div>';
+  return '<div class="dev '+(d.on?'':'off')+'"><div class="top"><span class="ic">'+d.ic+'</span>'+
+    '<span style="flex:1"><b>'+d.n+'</b><span class="rm">'+(rooms.find(r=>r.id===d.r)||{}).n+'</span></span>'+switchEl(d)+'</div>'+
+    ctrl+'<div class="foot"><span class="proto '+d.p+'">'+PROTO_LABEL[d.p]+'</span>'+
+    (d.p==='ir'?'<button class="btn ghost sm" onclick="go(\'network\')">Remote</button>':'')+
+    '<span class="pill '+(d.on?'g':'')+'" style="margin-left:auto">'+(d.on?(d.t==='lock'?'LOCKED':'ON'):(d.t==='lock'?'OPEN':'OFF'))+'</span></div></div>';
+}
+function sensorGrid(){
+  return '<div class="grid g3">'+sensors.map(s=>
+    '<div class="card pad"><div class="between"><b class="small">'+s.n+'</b><span class="pill '+(s.ok?'g':'r')+'">'+s.v+'</span></div>'+
+    '<div class="row small muted" style="margin-top:9px"><span class="proto '+s.p+'">'+PROTO_LABEL[s.p]+'</span>'+
+    '<span style="margin-left:auto">🔋 '+s.b+'%</span></div>'+
+    '<div class="bar" style="margin-top:7px"><i style="width:'+s.b+'%;background:'+(s.b<25?'var(--red)':'var(--green)')+'"></i></div></div>').join('')+'</div>';
+}
+
+/* ---------------- page: connectivity ---------------- */
+let bleScan=[];
+function pageNetwork(){
+  return '<h2 class="sec" style="margin-top:0">Connectivity fabric</h2>'+
+  '<div class="grid g3">'+RADIOS.map(r=>{
+    const down = (r.needs==='lan' && state.link==='gsm');
+    return '<div class="card pad"><div class="between"><b class="small">'+r.n+'</b>'+
+      '<span class="pill '+(down?'r':'g')+'">'+(down?'Down':'Active')+'</span></div>'+
+      '<p class="small muted" style="margin:8px 0 6px">'+r.role+'</p>'+
+      '<div class="row small"><span class="proto '+r.k+'">'+PROTO_LABEL[r.k]+'</span><span class="muted" style="margin-left:auto">'+r.range+'</span></div>'+
+      '<div class="small muted" style="margin-top:7px">'+devices.filter(d=>d.p===r.k).length+' paired device(s)</div></div>';
+  }).join('')+'</div>'+
+
+  '<div class="split" style="margin-top:22px">'+
+    '<div class="card pad"><div class="between"><h3 style="margin:0">Add a device</h3><span class="pill b">Works offline</span></div>'+
+      '<p class="small muted">Pairing runs entirely on the hub — no internet needed. Pick how the device talks.</p>'+
+      '<div class="grid g2" style="margin-top:10px">'+
+      [['ble','Bluetooth LE','Scan for nearby devices'],['wifi','Wi-Fi','Provision over BLE, then join 2.4 GHz'],
+       ['zigbee','Zigbee','Open the mesh for 60 s'],['zwave','Z-Wave','Inclusion mode'],
+       ['thread','Thread / Matter','Scan the Matter QR code'],['ir','Infrared','Learn a remote button']].map(x=>
+      '<button class="scene" onclick="pair(\''+x[0]+'\')"><span class="proto '+x[0]+'">'+PROTO_LABEL[x[0]]+'</span><b>'+x[1]+'</b><span style="color:var(--ink-3);font-weight:400">'+x[2]+'</span></button>').join('')+'</div>'+
+      '<div id="scanBox" style="margin-top:12px">'+(bleScan.length?
+        '<div class="scan-list">'+bleScan.map(b=>
+        '<div class="scan-item"><span>'+b.ic+'</span><span><b class="small">'+b.n+'</b><br><span class="small muted">'+b.mac+'</span></span>'+
+        '<span class="rssi" style="margin-left:auto">'+b.rssi+' dBm</span>'+
+        '<button class="btn sm" onclick="pairOne(\''+b.mac+'\')">Pair</button></div>').join('')+'</div>':
+        '<p class="small muted">No scan running.</p>')+'</div>'+
+    '</div>'+
+    '<div class="card pad"><h3>Infrared remotes</h3>'+
+      '<p class="small muted">The IR blaster brings non-smart TVs, air conditioners and decoders into the system. Codes are stored locally, so they fire during load-shedding too.</p>'+
+      '<div class="tabs" style="margin-top:10px"><button aria-selected="true">Air conditioner</button><button aria-selected="false" onclick="toast(\'TV remote loaded\')">Smart TV</button><button aria-selected="false" onclick="toast(\'Decoder remote loaded\')">Decoder</button></div>'+
+      '<div class="remote">'+
+        '<button onclick="irSend(\'Power\')">⏻</button><button onclick="irSend(\'Mode\')">Mode</button><button onclick="irSend(\'Fan\')">Fan</button>'+
+        '<button onclick="irSend(\'Temp +\');setVal(\'ac1\',Math.min(30,dev(\'ac1\').val+1))">＋</button>'+
+        '<button style="font-weight:700" class="num">'+dev('ac1').val+'°</button>'+
+        '<button onclick="irSend(\'Temp −\');setVal(\'ac1\',Math.max(16,dev(\'ac1\').val-1))">－</button>'+
+        '<button class="wide" onclick="toast(\'Point the old remote at the hub and press a button to learn it\')">Learn a new button</button>'+
+      '</div>'+
+      '<h3 style="margin-top:18px">Hub health</h3>'+
+      [['Raspberry Pi 5 hub','Up 41 days · 22% CPU','g'],
+       ['Jetson Orin Nano (vision)','4 streams · 38 fps','g'],
+       ['Zigbee coordinator','12 nodes, mesh healthy','g'],
+       ['LoRa gateway','4 nodes · furthest 1.8 km','g'],
+       ['GSM modem','Signal −71 dBm · '+state.smsSent+' SMS today', state.link==='gsm'?'a':'g'],
+       ['Cloud link', state.link==='cloud'?'Connected · last sync now':'Disconnected · '+state.queue.length+' queued', state.link==='cloud'?'g':'r']].map(x=>
+       '<div class="kv"><span>'+x[0]+'</span><span class="row"><span class="muted">'+x[1]+'</span><span class="pill '+x[2]+'">●</span></span></div>').join('')+
+    '</div>'+
+  '</div>'+
+  '<div class="card pad" style="margin-top:14px"><h3>Third-party and phone integrations</h3><div class="grid g4">'+
+  [['📱','Mobile app','iOS + Android, BLE direct fallback'],['⌚','Wearables','Fall detection over BLE'],
+   ['🗣️','Voice assistants','Alexa, Google, Siri Shortcuts'],['🔗','Matter hub','Any Matter device, no vendor lock'],
+   ['☀️','Solar inverter','Modbus / RS-485 to Wi-Fi bridge'],['💳','Prepaid meter','BLE token + balance read'],
+   ['🚙','EV charger','OCPP 1.6'],['🧹','Robot vacuum','BLE + local API']].map(x=>
+   '<div style="padding:11px;border:1px solid var(--line);border-radius:11px"><div style="font-size:18px">'+x[0]+'</div><b class="small">'+x[1]+'</b><div class="small muted">'+x[2]+'</div></div>').join('')+'</div></div>';
+}
+function pair(kind){
+  if(kind==='ble'){
+    bleScan=[{n:'Gogo\'s fall pendant',mac:'C4:2F:19:8A:0B:71',rssi:-62,ic:'⌚'},
+             {n:'JBL Speaker — Lounge',mac:'88:C6:26:1D:3E:90',rssi:-71,ic:'🔊'},
+             {n:'Prepaid meter ZESA-4471',mac:'A0:E6:F8:22:5C:14',rssi:-78,ic:'💳'},
+             {n:'Tawanda\'s phone',mac:'6E:11:B2:7D:44:AA',rssi:-45,ic:'📱'}];
+    toast('Bluetooth LE scan complete — 4 devices nearby');
+  } else if(kind==='ir'){ toast('IR learning mode: press a button on the old remote'); }
+  else { toast(PROTO_LABEL[kind]+' pairing window open for 60 seconds'); }
+  render();
+}
+function pairOne(mac){
+  const b=bleScan.find(x=>x.mac===mac);
+  if(!b)return;
+  toast(b.n+' paired to the hub over Bluetooth LE');
+  log('🔗','blue',b.n+' paired','Bluetooth LE · '+b.mac);
+}
+function irSend(cmd){toast('IR sent: '+cmd+' → Living Room AC');}
+function setLink(k){
+  state.link=k;
+  if(k==='cloud'){flushQueue();state.assistantModel='cloud';}else state.assistantModel='on-device';
+  paintLink();render();
+}
+
+/* ---------------- page: security ---------------- */
+function pageSecurity(){
+  const cam=cameras.find(c=>c.id===state.camera);
+  const camMode = state.link==='cloud'?'Cloud + local recording':'Local NVR recording · view on LAN';
+  return '<div class="split">'+
+    '<div><div class="cam-main"><div class="scan"></div><div class="live">● LIVE</div>'+
+      '<div style="text-align:center"><div style="font-size:44px">'+cam.ic+'</div><b>'+cam.n+'</b><div class="small">1080p · '+camMode+'</div></div>'+
+      '<div class="ctrls"><button onclick="toast(\'Two-way audio open\')" aria-label="Talk">🎙</button>'+
+      '<button onclick="toast(\'Snapshot saved to the hub\')" aria-label="Snapshot">📷</button>'+
+      '<button onclick="toast(\'Recording started\')" aria-label="Record">⏺</button>'+
+      '<button onclick="toast(\'Full screen\')" aria-label="Full screen">⛶</button></div></div>'+
+      '<div class="grid g4" style="margin-top:12px">'+cameras.map(c=>
+        '<button class="cam-thumb" aria-selected="'+(c.id===state.camera)+'" onclick="state.camera=\''+c.id+'\';render()">'+c.ic+'<b>'+c.n+'</b><i>● Live</i></button>').join('')+'</div>'+
+      '<div class="card pad" style="margin-top:14px"><div class="between"><h3 style="margin:0">AI vision</h3><span class="pill v">Runs on-premises</span></div>'+
+      '<p class="small muted">Recognition happens on the Jetson box inside the house, so it keeps working with no internet — and no video leaves your property unless you ask it to.</p>'+
+      '<div class="grid g2" style="margin-top:8px">'+
+      [['🧑','Known faces','4 enrolled · Rutendo seen 07:30'],['❓','Stranger alerts','0 today'],
+       ['🚗','Number plates','AEB 4471 recognised at the gate'],['📦','Abandoned object','None'],
+       ['🐕','Pet monitoring','Simba in the backyard'],['🧓','Fall detection','No events']].map(x=>
+       '<div class="row" style="padding:8px;border:1px solid var(--line);border-radius:10px"><span>'+x[0]+'</span><span><b class="small">'+x[1]+'</b><br><span class="small muted">'+x[2]+'</span></span></div>').join('')+'</div></div>'+
+    '</div>'+
+    '<div class="stack">'+
+      '<div class="card pad" style="text-align:center">'+
+        '<div style="font-size:38px">'+(state.armed?'🛡️':'🔓')+'</div>'+
+        '<b style="font-size:16px">System '+(state.armed?'armed':'disarmed')+'</b>'+
+        '<p class="small muted">All sensors active and monitoring</p>'+
+        '<div class="row" style="justify-content:center;gap:8px;margin-top:8px">'+
+        '<button class="btn '+(state.armed?'danger':'')+'" onclick="toggleArm()">'+(state.armed?'Disarm':'Arm')+'</button>'+
+        '<button class="btn ghost" onclick="armMode(\'Away\')">Arm away</button>'+
+        '<button class="btn ghost" onclick="armMode(\'Home\')">Arm home</button></div></div>'+
+      '<div class="card pad"><h3>Security status</h3>'+
+        sensors.slice(0,8).map(s=>'<div class="kv"><span>'+s.n+'</span><span class="pill '+(s.ok?'g':'r')+'">'+s.v+'</span></div>').join('')+'</div>'+
+      '<div class="card pad"><h3>Emergency</h3><div class="grid g2">'+
+      [['🚨','Panic button','red'],['📢','Intruder siren','amber'],['🔥','Fire alarm','red'],['🚑','Ambulance','blue']].map(x=>
+      '<button class="scene" style="text-align:center;align-items:center" onclick="panic(\''+x[1]+'\')"><span style="font-size:19px">'+x[0]+'</span><b>'+x[1]+'</b></button>').join('')+'</div>'+
+      '<p class="small muted" style="margin-top:9px">'+(state.link==='cloud'?'Alerts go out by push, SMS and to your armed-response company.':'No internet: alerts fall back to GSM SMS and the local siren — both still reach you.')+'</p></div>'+
+    '</div></div>';
+}
+
+/* ---------------- page: energy ---------------- */
+function pageEnergy(){
+  const tabs=['Overview','Usage','Solar','Battery','Cost'];
+  let body='';
+  if(state.energyTab==='Overview'||state.energyTab==='Usage'){
+    body='<div class="split"><div class="card pad"><div class="between"><h3 style="margin:0">Energy trend (kWh)</h3><span class="pill">Last 7 days</span></div>'+
+      lineChart(energyWeek,energyDays,'#3b7dfb')+'</div>'+
+      '<div class="card pad"><h3>This month</h3><div class="row" style="gap:16px"><div>'+donut(energyMix,state.power.month)+'</div>'+
+      '<div class="legend">'+energyMix.map(m=>'<div><i style="background:'+m.c+'"></i>'+m.n+' <b class="num">'+m.v+'%</b></div>').join('')+'</div></div></div></div>'+
+      '<div class="card pad" style="margin-top:14px"><h3>Top consumers today</h3>'+
+      [['❄️','Air conditioner',4.6],['🚿','Water heater',2.8],['🧊','Refrigerator',1.6],['🧺','Washing machine',1.2],['💡','Lighting',0.9]].map(x=>
+      '<div style="margin:9px 0"><div class="between small"><span>'+x[0]+' '+x[1]+'</span><b class="num">'+x[2]+' kWh</b></div>'+
+      '<div class="bar" style="margin-top:5px"><i style="width:'+(x[2]/4.6*100)+'%"></i></div></div>').join('')+'</div>';
+  } else if(state.energyTab==='Solar'){
+    body='<div class="grid g3">'+
+      statCard('☀️','amber','Solar right now',state.power.solar.toFixed(1)+' kW','4.8 kW array · Harare sun','Charging battery')+
+      statCard('🔋','green','Battery',state.power.battery+'%','5 kWh lithium','≈ 6 h of essentials')+
+      statCard('⚡','violet','Grid (ZESA)',state.power.grid?'On grid':'Load-shed','Stage 2 window 06:00–10:00','Auto switchover armed')+
+      '</div><div class="card pad" style="margin-top:14px"><h3>Solar generation today (kW)</h3>'+
+      lineChart([0,.2,1.1,2.4,3.6,4.2,3.1,1.4,.3],['6a','8a','9a','10a','11a','12p','2p','4p','6p'],'#f5a524')+'</div>'+
+      '<div class="card pad" style="margin-top:14px"><h3>ZESA load-shedding plan</h3>'+
+      '<p class="small muted">The hub reads the published schedule when online and caches it. When the grid drops, it switches to the inverter within 20 ms and sheds the heavy loads automatically.</p>'+
+      [['Geyser','Shed first','a'],['EV charger','Shed first','a'],['Air conditioner','Shed after 30 min','a'],
+       ['Lights, security, cameras, hub','Always protected','g'],['Borehole pump','Runs only on solar surplus','b']].map(x=>
+       '<div class="kv"><span>'+x[0]+'</span><span class="pill '+x[2]+'">'+x[1]+'</span></div>').join('')+'</div>';
+  } else if(state.energyTab==='Battery'){
+    body='<div class="split"><div class="card pad"><h3>Battery state of charge (%)</h3>'+
+      lineChart([92,88,80,72,66,64,70,78],['00','03','06','09','12','15','18','21'],'#22c55e')+'</div>'+
+      '<div class="card pad"><h3>Backup runtime</h3>'+
+      [['Essentials only (lights, hub, security)','9 h 40 m'],['With fridge','6 h 10 m'],['With fridge + TV','4 h 25 m'],['Everything','1 h 05 m']].map(x=>
+      '<div class="kv"><span>'+x[0]+'</span><b class="num">'+x[1]+'</b></div>').join('')+
+      '<div class="banner info" style="margin-top:12px">🔋 The hub, router, Zigbee coordinator and cameras sit on the protected circuit, so the system never goes dark during load-shedding.</div></div></div>';
+  } else {
+    body='<div class="grid g3">'+
+      statCard('💳','blue','Prepaid balance','$'+state.power.prepaid.toFixed(2),'Meter ZESA-4471 · read over BLE','≈ 9 days left')+
+      statCard('📉','green','Estimated bill','$41.80','This month to date','−12% vs last month')+
+      statCard('🌱','violet','Solar offset','58%','Of household consumption','Saved $24 so far')+
+      '</div><div class="card pad" style="margin-top:14px"><h3>Daily cost (USD)</h3>'+
+      barChart([1.42,1.61,1.28,1.79,1.66,1.98,1.71],energyDays,'#8b5cf6')+
+      '<p class="small muted">Tariff and step bands are stored locally, so cost estimates keep updating with no internet.</p></div>';
+  }
+  return '<div class="between" style="margin-bottom:12px"><h2 class="sec" style="margin:0">Energy</h2>'+
+    '<span class="pill '+(state.power.grid?'g':'a')+'">'+(state.power.grid?'On grid':'On inverter')+'</span></div>'+
+    '<div class="tabs">'+tabs.map(t=>'<button aria-selected="'+(state.energyTab===t)+'" onclick="state.energyTab=\''+t+'\';render()">'+t+'</button>').join('')+'</div>'+body;
+}
+
+/* ---------------- page: water ---------------- */
+function pageWater(){
+  const w=state.water;
+  return '<h2 class="sec" style="margin-top:0">Water</h2>'+
+  '<div class="split"><div class="grid g3">'+
+    '<div class="card pad" style="text-align:center"><h3>JoJo tank</h3><div class="tank"><i style="height:'+w.tank+'%"></i><b class="num">'+w.tank+'%</b></div>'+
+    '<div class="small muted" style="margin-top:8px">5 000 L · about '+Math.round(w.tank*50)+' L available</div></div>'+
+    '<div class="card pad"><h3>Borehole</h3>'+
+      '<div class="kv"><span>Water table</span><b class="num">'+w.borehole.toFixed(1)+' m</b></div>'+
+      '<div class="kv"><span>Pump</span><span class="pill '+(w.pump?'g':'')+'">'+(w.pump?'Running':'Idle')+'</span></div>'+
+      '<div class="kv"><span>Link</span><span class="proto lora">LORA</span></div>'+
+      '<div class="kv"><span>Runs on</span><span>Solar surplus first</span></div>'+
+      '<button class="btn '+(w.pump?'danger':'')+'" style="width:100%;margin-top:10px" onclick="togglePump()">'+(w.pump?'Stop pump':'Start pump')+'</button></div>'+
+    '<div class="card pad"><h3>Today</h3>'+
+      '<div class="kv"><span>Consumption</span><b class="num">'+w.useToday+' L</b></div>'+
+      '<div class="kv"><span>Rainwater collected</span><b class="num">86 L</b></div>'+
+      '<div class="kv"><span>Leaks detected</span><span class="pill g">None</span></div>'+
+      '<div class="kv"><span>Irrigation</span><span class="pill '+(dev('ir1').on?'g':'')+'">'+(dev('ir1').on?'Watering':'Scheduled 06:00')+'</span></div></div>'+
+  '</div>'+
+  '<div class="card pad"><h3>Consumption this week (L)</h3>'+barChart(waterWeek,energyDays,'#38a9f5')+
+  '<div class="banner info" style="margin-top:10px">💧 Tank, borehole and irrigation nodes talk over LoRa — up to 5 km with no Wi-Fi and no data bundle. They keep logging to the hub during an outage and back-fill the charts afterwards.</div></div></div>';
+}
+function togglePump(){
+  state.water.pump=!state.water.pump;dev('pm1').on=state.water.pump;
+  log('⛲','cyan','Borehole pump '+(state.water.pump?'started':'stopped'),'Manual · LoRa command');
+  toast('Pump '+(state.water.pump?'started':'stopped'));render();
+}
+
+/* ---------------- page: automations ---------------- */
+function pageAutomations(){
+  return '<div class="between" style="margin-bottom:12px"><h2 class="sec" style="margin:0">Automations</h2>'+
+    '<button class="btn sm" onclick="toast(\'New automation: pick a trigger, condition and action\')">+ New automation</button></div>'+
+    '<div class="grid g2">'+automations.map(a=>
+    '<div class="card pad between"><div class="row"><span style="font-size:18px">'+a.ic+'</span>'+
+    '<span><b class="small">'+a.n+'</b><br><span class="small muted">'+a.d+'</span><br>'+
+    '<span class="pill '+(a.local?'g':'a')+'" style="margin-top:5px;display:inline-block">'+(a.local?'Runs on the hub':'Needs internet (forecast)')+'</span></span></div>'+
+    '<button class="sw" role="switch" aria-checked="'+a.on+'" aria-label="Toggle '+a.n+'" onclick="toggleAuto(\''+a.id+'\')"></button></div>').join('')+'</div>'+
+    '<h2 class="sec">All scenes</h2><div class="grid g3">'+scenes.map(s=>
+    '<div class="card pad"><div class="row" style="margin-bottom:6px"><span style="font-size:18px">'+s.ic+'</span><b class="small">'+s.n+'</b>'+
+    '<button class="btn sm" style="margin-left:auto" onclick="runScene(\''+s.id+'\')">Run</button></div>'+
+    '<p class="small muted" style="margin:0">'+s.d+'</p></div>').join('')+'</div>'+
+    '<div class="card pad" style="margin-top:14px"><h3>Predictive automation</h3>'+
+    '<p class="small muted">The model learns from six weeks of your own data, stored on the hub. Nothing is sent away for training.</p>'+
+    [['Geyser pre-heat','You shower at 06:10 on weekdays — heating starts 05:40 and saves 1.1 kWh a day'],
+     ['Occupancy prediction','Nobody home Tue/Thu 08:00–16:00 → AC and lights held off'],
+     ['Failure warning','The washing machine motor is drawing 14% more than its baseline — book a service'],
+     ['Consumption forecast','On this pattern you will use 402 kWh this month, $46'],
+     ['Unusual behaviour','Gate opened at 02:14 last Friday — flagged and recorded']].map(x=>
+     '<div class="kv"><span><b>'+x[0]+'</b><br><span class="muted">'+x[1]+'</span></span></div>').join('')+'</div>';
+}
+function toggleAuto(id){
+  const a=automations.find(x=>x.id===id);a.on=!a.on;
+  toast(a.n+' '+(a.on?'enabled':'disabled'));render();
+}
+
+/* ---------------- page: AI assistant ---------------- */
+let chat=[{who:'ai',text:'Hello Tawanda. How can I help you with your smart home today?',meta:'Cloud model'}];
+function pageAI(){
+  const sug=['Turn off all lights','Lock the main door','Show me the front camera','What is my energy usage today?','Good morning routine','Is everything secure?','Start the borehole pump','How long will the battery last?'];
+  return '<div class="split"><div class="card pad">'+
+    '<div class="orb">🤖</div>'+
+    '<div class="chat" id="chat">'+chat.map(m=>
+      '<div class="msg '+(m.who==='ai'?'ai':'me')+'">'+esc(m.text)+(m.meta?'<span class="meta">'+esc(m.meta)+'</span>':'')+'</div>').join('')+'</div>'+
+    '<div class="suggest">'+sug.map(s=>'<button onclick="say(\''+s.replace(/'/g,"\\'")+'\')">'+s+'</button>').join('')+'</div>'+
+    '<div class="composer"><input type="text" id="cmd" placeholder="Type or speak a command…" onkeydown="if(event.key===\'Enter\')say(this.value)">'+
+    '<button class="btn" onclick="say(document.getElementById(\'cmd\').value)">Send</button>'+
+    '<button class="ico-btn" onclick="toast(\'Listening… wake word: Hey SmartHome\')" aria-label="Voice">🎙</button></div></div>'+
+    '<div class="stack">'+
+      '<div class="card pad"><h3>Assistant model</h3>'+
+      '<div class="kv"><span>Currently running</span><b>'+(state.link==='cloud'?'Cloud model (full)':'On-device model')+'</b></div>'+
+      '<div class="kv"><span>Wake word</span><b>Hey SmartHome</b></div>'+
+      '<div class="kv"><span>Languages</span><b>English, Shona, Ndebele</b></div>'+
+      '<div class="kv"><span>Voice recognition</span><b>4 household voices</b></div>'+
+      '<p class="small muted" style="margin-top:9px">'+(state.link==='cloud'
+        ? 'Full natural-language understanding, follow-up questions and general knowledge.'
+        : 'A compact intent model runs on the hub. Device control, scenes, security and status all still work — only open-ended questions need the internet.')+'</p></div>'+
+      '<div class="card pad"><h3>What it has learned</h3>'+
+      [['Weekday wake','06:10 ± 12 min'],['Preferred lounge temp','23–24 °C'],['Evening lights','Dimmed to 40% after 20:30'],['Weekend pattern','Nobody home Saturday mornings']].map(x=>
+      '<div class="kv"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>').join('')+'</div>'+
+    '</div></div>';
+}
+function say(text){
+  if(!text||!text.trim())return;
+  chat.push({who:'me',text:text});
+  const r=respond(text.toLowerCase());
+  chat.push({who:'ai',text:r,meta:(state.link==='cloud'?'Cloud model':'On-device model')+' · '+transport().via});
+  render();
+  const c=document.getElementById('chat');if(c)c.scrollTop=c.scrollHeight;
+  const i=document.getElementById('cmd');if(i)i.value='';
+}
+function respond(q){
+  const tr=transport();
+  if(/all lights|lights off|turn off.*light/.test(q)){
+    devices.filter(d=>d.t==='light').forEach(d=>{d.on=false;d.val=0});
+    log('💡','blue','All lights off','Voice command');return 'Done — all lights are off. That saves about 80 W.';
+  }
+  if(/lights on|turn on.*light/.test(q)){devices.filter(d=>d.t==='light').forEach(d=>{d.on=true;d.val=100});return 'All lights are on.';}
+  if(/lock/.test(q)){dev('lk1').on=true;log('🔒','green','Main door locked','Voice command');return 'The main door is locked and will auto-relock after every entry.';}
+  if(/unlock/.test(q)){return 'For safety I need a second factor. Confirm with your fingerprint or the app before I unlock the door.';}
+  if(/camera|front door|see/.test(q)){state.camera='front';return 'Opening the front camera. '+(state.link==='cloud'?'Streaming over the cloud relay.':'Streaming from the local NVR — you are on the home network.');}
+  if(/energy|electricity|usage|kwh/.test(q)){return 'Today you have used '+state.power.today.toFixed(1)+' kWh, 8% less than yesterday. The air conditioner is the biggest draw at 4.6 kWh. Solar covered 58% of it.';}
+  if(/battery|inverter|backup|last/.test(q)){return 'The battery is at '+state.power.battery+'%. On essentials only that is about 9 hours 40 minutes — comfortably past the usual load-shedding window.';}
+  if(/water|tank|jojo/.test(q)){return 'The JoJo tank is at '+state.water.tank+'%, roughly '+Math.round(state.water.tank*50)+' litres. The pump will start on its own if it drops below 40%.';}
+  if(/pump|borehole/.test(q)){state.water.pump=true;dev('pm1').on=true;return 'Borehole pump started over LoRa. I will stop it when the tank reaches 95%.';}
+  if(/secure|safe|armed|status/.test(q)){return 'Everything is secure. The system is '+(state.armed?'armed in '+state.armMode+' mode':'disarmed')+', all 7 doors and windows are closed, 10 sensors are healthy and there have been no alerts today.';}
+  if(/morning/.test(q)){runScene('morning');return 'Good morning routine running: curtains open, kitchen lights on, kettle switched on. It is 24°C in Harare, clear. You have one appointment at 10:00.';}
+  if(/night|sleep/.test(q)){runScene('night');return 'Good night. Doors locked, perimeter armed, lights dimmed to 10% and the geyser is off until 05:40.';}
+  if(/off|leave|away/.test(q)){runScene('away');return 'Leaving home: everything off, geyser off, full arm. I will alert you if anything moves inside.';}
+  if(/temperature|hot|cold|ac|aircon/.test(q)){return 'The lounge is '+state.env.temp+'°C at '+state.env.hum+'% humidity. The AC is set to '+dev('ac1').val+'°C and I am sending that over the IR blaster.';}
+  if(/zesa|load.?shed|power cut/.test(q)){return 'ZESA stage 2 covers 06:00 to 10:00 for your area. The inverter takes over automatically and I shed the geyser and EV charger first. Lights, security and the hub stay on the protected circuit.';}
+  if(state.link!=='cloud'){
+    return 'I can handle device control, scenes, security and status right now, but that question needs the internet. The router is down, so I have noted it and will answer once we are back online.';
+  }
+  return 'I can control any device, run scenes, check security, energy, water and the cameras. Try "arm the house", "set the lounge to 23 degrees" or "how much water is left".';
+}
+
+/* ---------------- page: reports ---------------- */
+function pageReports(){
+  return '<h2 class="sec" style="margin-top:0">Reports and analytics</h2>'+
+  '<div class="grid g4">'+
+    statCard('⚡','amber','Electricity',state.power.month+' kWh','This month','$41.80 est.')+
+    statCard('💧','cyan','Water','6 240 L','This month','−9% vs last')+
+    statCard('🛡','green','Incidents','2','Last 30 days','Both resolved')+
+    statCard('📶','blue','Uptime','99.2%','Hub availability','4 outages ridden out')+
+  '</div>'+
+  '<div class="split" style="margin-top:14px">'+
+    '<div class="card pad"><h3>Electricity vs water</h3>'+lineChart(energyWeek,energyDays,'#3b7dfb')+
+    lineChart(waterWeek.map(v=>v/18),energyDays,'#38a9f5')+'</div>'+
+    '<div class="card pad"><h3>Occupancy</h3>'+
+    [['Living room','7 h 20 m'],['Bedroom','9 h 05 m'],['Kitchen','2 h 40 m'],['Garden','48 m']].map(x=>
+    '<div style="margin:9px 0"><div class="between small"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>'+
+    '<div class="bar" style="margin-top:5px"><i style="width:'+(parseInt(x[1])*10)+'%;background:var(--violet)"></i></div></div>').join('')+
+    '<h3 style="margin-top:16px">Export</h3><div class="row"><button class="btn ghost sm" onclick="cloudTry(\'PDF export\')">PDF</button>'+
+    '<button class="btn ghost sm" onclick="cloudTry(\'CSV export\')">CSV</button>'+
+    '<button class="btn ghost sm" onclick="toast(\'Saved to the hub — 90 days of history stored locally\')">Save locally</button></div></div>'+
+  '</div>'+
+  '<div class="card pad" style="margin-top:14px"><h3>Full activity log</h3>'+
+  activity.map(a=>'<div class="act"><span class="ic" style="background:'+softOf(a.c)+';color:'+colorOf(a.c)+'">'+a.ic+'</span>'+
+  '<span><b>'+esc(a.t)+'</b><span>'+esc(a.s)+'</span></span><time>'+a.time+'</time></div>').join('')+'</div>';
+}
+function cloudTry(what){
+  const f=cloudFeature(what);
+  if(f.ok)toast(what+' ready');else{queueAction(what);toast(f.why);}
+}
+
+/* ---------------- page: family ---------------- */
+function pageFamily(){
+  return '<h2 class="sec" style="margin-top:0">Family and access</h2><div class="grid g3">'+
+  family.map(f=>'<div class="card pad"><div class="row"><span style="font-size:26px">'+f.ic+'</span>'+
+  '<span><b class="small">'+f.n+'</b><br><span class="small muted">'+f.r+'</span></span>'+
+  '<span class="pill '+(f.badge||'')+'" style="margin-left:auto">'+f.s.split(' · ')[0]+'</span></div>'+
+  '<div class="kv" style="margin-top:8px"><span>Location</span><b>'+f.s+'</b></div>'+
+  '<div class="kv"><span>Seen by</span><span>BLE + Wi-Fi presence</span></div></div>').join('')+'</div>'+
+  '<div class="split" style="margin-top:14px">'+
+  '<div class="card pad"><h3>Visitors</h3>'+
+  [['Blessing (helper)','Code 4471 · weekdays 07:00–17:00','g'],['Plumber','One-time code · expired','' ],['Delivery','Gate opened remotely 11:20','b']].map(x=>
+  '<div class="kv"><span><b>'+x[0]+'</b><br><span class="muted">'+x[1]+'</span></span><span class="pill '+x[2]+'">●</span></div>').join('')+
+  '<button class="btn sm" style="margin-top:10px" onclick="toast(\'Guest code 8213 created, valid 4 hours. It works offline — the lock stores it.\')">Create guest code</button></div>'+
+  '<div class="card pad"><h3>Care and reminders</h3>'+
+  [['💊','Gogo — blood pressure tablets','08:00 · taken'],['💊','Gogo — evening dose','19:00 · pending'],
+   ['🧓','Fall detection','Wearable on BLE, battery 71%'],['🧒','Anesu','Home since 06:40, bedroom'],
+   ['📞','No-movement alert','Calls Rutendo, then the neighbour']].map(x=>
+  '<div class="kv"><span>'+x[0]+' '+x[1]+'</span><span class="muted">'+x[2]+'</span></div>').join('')+
+  '<p class="small muted" style="margin-top:9px">Medicine reminders and fall alerts run on the hub and the wearable, so they are unaffected by an internet outage. If the router is down the alert is sent as an SMS.</p></div></div>';
+}
+
+/* ---------------- page: settings ---------------- */
+function pageSettings(){
+  return '<h2 class="sec" style="margin-top:0">Settings</h2>'+
+  '<div class="grid g2">'+
+    '<div class="card pad"><h3>Connectivity mode</h3><p class="small muted">Simulate what the household experiences. Everything on this dashboard responds honestly to the mode you pick.</p>'+
+    ['cloud','lan','gsm'].map(k=>'<button class="scene" style="margin-top:8px;'+(state.link===k?'border-color:var(--blue)':'')+'" onclick="setLink(\''+k+'\')">'+
+    '<b>'+LINK[k].icon+' '+LINK[k].label+'</b><span style="color:var(--ink-3);font-weight:400">'+LINK[k].hint+'</span></button>').join('')+
+    '<div class="kv" style="margin-top:12px"><span>Presence</span><button class="btn ghost sm" onclick="togglePresence()">'+(state.presence==='home'?'At home':'Away')+'</button></div>'+
+    '<div class="kv"><span>Low-bandwidth mode</span><span class="pill a">Auto below 64 kbps</span></div>'+
+    '<div class="kv"><span>Queued for sync</span><b class="num">'+state.queue.length+'</b></div></div>'+
+
+    '<div class="card pad"><h3>Security and privacy</h3>'+
+    [['End-to-end encryption','TLS 1.3 + per-device certificates'],['Two-factor authentication','On — app + fingerprint'],
+     ['Biometric unlock','Face and fingerprint enrolled'],['Roles','Owner, adult, child, helper, guest'],
+     ['Video storage','Local NVR, 14 days. Cloud clips optional'],['Data leaving the house','Only what you enable']].map(x=>
+    '<div class="kv"><span>'+x[0]+'</span><span class="muted">'+x[1]+'</span></div>').join('')+'</div>'+
+
+    '<div class="card pad"><h3>Zimbabwe setup</h3>'+
+    [['ZESA schedule','Stage 2 · cached for offline use'],['Prepaid meter','ZESA-4471 · $'+state.power.prepaid.toFixed(2)+' left'],
+     ['Inverter','5 kVA · auto-switch 20 ms'],['Generator','Auto-start after 10 min on battery'],
+     ['JoJo tanks','2 × 5 000 L monitored over LoRa'],['SMS gateway','Econet SIM · '+state.smsSent+' sent today'],
+     ['Data saver','Thumbnails only under 100 kbps']].map(x=>
+    '<div class="kv"><span>'+x[0]+'</span><span class="muted">'+x[1]+'</span></div>').join('')+'</div>'+
+
+    '<div class="card pad"><h3>System</h3>'+
+    [['Hub firmware','v3.2.1 · '+(state.link==='cloud'?'up to date':'update queued')],['Devices paired',devices.length+' across 9 radios'],
+     ['Local storage','90 days of telemetry on the hub'],['Backup',(state.link==='cloud'?'Cloud, hourly':'Local snapshot only')],
+     ['Estate mode','Off — ready for multi-home rollout']].map(x=>
+    '<div class="kv"><span>'+x[0]+'</span><span class="muted">'+x[1]+'</span></div>').join('')+
+    '<div class="row" style="margin-top:11px"><button class="btn ghost sm" onclick="cloudTry(\'Firmware update\')">Check for updates</button>'+
+    '<button class="btn ghost sm" onclick="cloudTry(\'Cloud backup\')">Back up now</button></div></div>'+
+  '</div>';
+}
+
+/* ---------------- render ---------------- */
+function render(){
+  const map={dashboard:pageDashboard,rooms:pageRooms,devices:pageDevices,network:pageNetwork,
+    security:pageSecurity,energy:pageEnergy,water:pageWater,automations:pageAutomations,
+    ai:pageAI,reports:pageReports,family:pageFamily,settings:pageSettings};
+  const html=(map[state.page]||pageDashboard)();
+  $('#content').innerHTML='<div class="page active">'+(state.page==='dashboard'?'':banner())+html+'</div>';
+  $('#wx').textContent = state.link==='cloud' ? '☀️ 24°C · Harare' : '☁️ Weather paused';
+}
+
+/* ---------------- live simulation ---------------- */
+function tick(){
+  state.env.temp = +(24+(Math.random()-.5)*1.2).toFixed(1);
+  state.power.today = +(state.power.today+Math.random()*0.05).toFixed(2);
+  state.power.solar = +Math.max(0,(2.1+(Math.random()-.5)*.6)).toFixed(1);
+  if(state.water.pump){state.water.tank=Math.min(100,state.water.tank+1);if(state.water.tank>=95)togglePump();}
+  else if(Math.random()<.3) state.water.tank=Math.max(20,state.water.tank-1);
+  if(state.link==='gsm'&&Math.random()<.25) state.smsSent++;
+  if(state.water.tank<40&&!state.water.pump&&automations.find(a=>a.id==='a7').on){
+    log('💧','cyan','Tank low — pump started','Automation ran on the hub');togglePump();
+  }
+  if(['dashboard','energy','water','network','settings'].includes(state.page)) render();
+}
+
+/* ---------------- boot ---------------- */
+(function init(){
+  const h=new Date().getHours();
+  $('#greet').textContent = (h<12?'Good morning':h<18?'Good afternoon':'Good evening')+', Tawanda';
+  buildNav();paintLink();go('dashboard');
+  setInterval(tick,6000);
+})();
+</script>
+</body>
+</html>
